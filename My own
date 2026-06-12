@@ -1,0 +1,157 @@
+local player = game.Players.LocalPlayer
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "NovaFlareX"
+gui.ResetOnSpawn = false
+gui.Parent = player:WaitForChild("PlayerGui")
+
+-- MAIN FRAME
+
+local main = Instance.new("Frame")
+main.Size = UDim2.new(0, 320, 0, 360)
+main.Position = UDim2.new(0.5, -160, 0.5, -180)
+main.BackgroundColor3 = Color3.fromRGB(20,20,20)
+main.BorderSizePixel = 0
+main.Active = true
+main.Parent = gui
+
+local corner = Instance.new("UICorner")
+corner.CornerRadius = UDim.new(0,12)
+corner.Parent = main
+
+-- TOP BAR
+
+local top = Instance.new("Frame")
+top.Size = UDim2.new(1,0,0,45)
+top.BackgroundColor3 = Color3.fromRGB(30,30,30)
+top.BorderSizePixel = 0
+top.Parent = main
+
+local topCorner = Instance.new("UICorner")
+topCorner.CornerRadius = UDim.new(0,12)
+topCorner.Parent = top
+
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1,0,1,0)
+title.BackgroundTransparency = 1
+title.Text = "NovaFlareX"
+title.TextColor3 = Color3.new(1,1,1)
+title.Font = Enum.Font.GothamBold
+title.TextScaled = true
+title.Parent = top
+
+-- DRAGGING SUPPORT (PC + MOBILE)
+
+local UIS = game:GetService("UserInputService")
+
+local dragging = false
+local dragInput
+local dragStart
+local startPos
+
+local function update(input)
+	local delta = input.Position - dragStart
+	main.Position = UDim2.new(
+		startPos.X.Scale,
+		startPos.X.Offset + delta.X,
+		startPos.Y.Scale,
+		startPos.Y.Offset + delta.Y
+	)
+end
+
+top.InputBegan:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1
+	or input.UserInputType == Enum.UserInputType.Touch then
+
+		dragging = true
+		dragStart = input.Position
+		startPos = main.Position
+
+		input.Changed:Connect(function()
+			if input.UserInputState == Enum.UserInputState.End then
+				dragging = false
+			end
+		end)
+	end
+end)
+
+top.InputChanged:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseMovement
+	or input.UserInputType == Enum.UserInputType.Touch then
+		dragInput = input
+	end
+end)
+
+UIS.InputChanged:Connect(function(input)
+	if input == dragInput and dragging then
+		update(input)
+	end
+end)
+
+-- BUTTON CREATOR
+
+local function createButton(text, posY)
+
+	local button = Instance.new("TextButton")
+	button.Size = UDim2.new(0.88,0,0,45)
+	button.Position = UDim2.new(0.06,0,0,posY)
+	button.BackgroundColor3 = Color3.fromRGB(40,40,40)
+	button.TextColor3 = Color3.new(1,1,1)
+	button.Font = Enum.Font.GothamBold
+	button.TextScaled = true
+	button.Text = text
+	button.AutoButtonColor = true
+	button.Parent = main
+
+	local bCorner = Instance.new("UICorner")
+	bCorner.CornerRadius = UDim.new(0,10)
+	bCorner.Parent = button
+
+	return button
+end
+
+-- BUTTONS
+
+local toggleUI = createButton("Toggle UI", 60)
+local fovButton = createButton("FOV: 70", 120)
+local smoothButton = createButton("Smooth Camera", 180)
+local npcButton = createButton("NPC Lock", 240)
+local autoButton = createButton("Auto NPC", 300)
+
+-- FUNCTIONS
+
+local camera = workspace.CurrentCamera
+local currentFov = 70
+
+fovButton.MouseButton1Click:Connect(function()
+
+	if currentFov == 70 then
+		currentFov = 100
+	else
+		currentFov = 70
+	end
+
+	camera.FieldOfView = currentFov
+	fovButton.Text = "FOV: "..currentFov
+end)
+
+smoothButton.MouseButton1Click:Connect(function()
+	print("Smooth camera enabled")
+end)
+
+npcButton.MouseButton1Click:Connect(function()
+	print("NPC lock enabled")
+end)
+
+autoButton.MouseButton1Click:Connect(function()
+	print("Auto NPC mode enabled")
+end)
+
+toggleUI.MouseButton1Click:Connect(function()
+
+	for _,v in pairs(main:GetChildren()) do
+		if v:IsA("TextButton") and v ~= toggleUI then
+			v.Visible = not v.Visible
+		end
+	end
+end)
